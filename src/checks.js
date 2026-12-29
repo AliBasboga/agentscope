@@ -99,6 +99,10 @@ function completeness(scan, rels, out) {
 
 // ---------- secrets (20%) ----------
 function secrets(scan, rels, out) {
+  // A gitignored local .env is normal dev practice — flag it as a warning,
+  // not "checked in". Only an uncovered .env is the critical finding.
+  const gitignoreRel = rels.find((r) => r === '.gitignore');
+  const envIgnored = /^\.env\b/m.test(scan.contents[gitignoreRel] || '');
   for (const [rel, text] of Object.entries(scan.contents)) {
     const isEnv = /^\.env/.test(rel);
     // Strong, specific patterns: scan every file we read (rare to false-positive).
@@ -120,13 +124,25 @@ function secrets(scan, rels, out) {
       }
     }
     if (isEnv && !/\.example$/i.test(rel)) {
-      out.push({
-        category: 'secrets', severity: 'critical',
-        title: `.env checked in (${rel})`,
-        file: rel,
-        detail: 'Real env files are readable by every agent and often by CI logs. Assume anything in it is public.',
-        fix: 'Rotate the exposed values NOW, move real env files out of the repo, keep only .env.example with placeholders.',
-      });
+      if (envIgnored) {
+        // A local .env that .gitignore actually excludes is expected on dev
+        // machines; the risk is its *contents* if the values ever leaked.
+        out.push({
+          category: 'secrets', severity: 'warning',
+          title: `Local .env present (${rel}) — confirm its values are not committed elsewhere`,
+          file: rel,
+          detail: '.env is gitignored, which is correct. Double-check no copy of these values was ever committed (git log -S, secret-scanner) and that CI does not echo it.',
+          fix: 'Verify history: `git log --all --oneline -- .env` should be empty. Use .env.example as the committed template.',
+        });
+      } else {
+        out.push({
+          category: 'secrets', severity: 'critical',
+          title: `.env checked in (${rel})`,
+          file: rel,
+          detail: 'Real env files are readable by every agent and often by CI logs. Assume anything in it is public.',
+          fix: 'Rotate the exposed values NOW, move real env files out of the repo, keep only .env.example with placeholders. Add `.env` to .gitignore.',
+        });
+      }
     }
   }
 }
