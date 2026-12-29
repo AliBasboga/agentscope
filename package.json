@@ -7,7 +7,7 @@
     "agentscope": "./src/index.js"
   },
   "scripts": {
-    "test": "node --test test/",
+    "test": "node --test test/scan.test.js",
     "scan": "node src/index.js scan .",
     "demo": "node src/index.js scan test/fixtures/bad-repo --fix"
   },

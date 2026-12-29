@@ -3,7 +3,7 @@
 Zero-dependency Node CLI (ESM, Node >= 20). No package-manager lockfile by design.
 
 ## Commands
-- Tests: `node --test test/`
+- Tests: `node --test test/scan.test.js` (pin the file; `node --test test/` directory form is version-dependent)
 - Scan self: `node src/index.js scan .`
 
 ## Architecture

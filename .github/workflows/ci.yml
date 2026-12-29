@@ -13,8 +13,11 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+      # Explicit test file: `node --test test/` (directory) behaves differently
+      # across Node versions (Node 24 treats it as a single entry and crashes
+      # with MODULE_NOT_FOUND; Node 26 walks it). Pin the file itself.
       - run: |
-          node --test --test-reporter=tap test/ 2>&1 | tee test-output.txt
+          node --test --test-reporter=tap test/scan.test.js 2>&1 | tee test-output.txt
           exit "${PIPESTATUS[0]}"
       - if: failure()
         run: |
