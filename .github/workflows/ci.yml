@@ -9,11 +9,19 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
-      - run: node --test test/
+          node-version: 24
+      - run: |
+          node --test test/ 2>&1 | tee test-output.txt
+          exit "${PIPESTATUS[0]}"
+      - if: failure()
+        run: |
+          # surface which test failed as a public annotation (logs need auth)
+          fails=$(grep -E 'not ok|✖' test-output.txt | head -10 | tr '\n' ';' )
+          echo "::error file=test/scan.test.js::Failing tests: ${fails:-none captured — see log}"
+          tail -60 test-output.txt >> "$GITHUB_STEP_SUMMARY"
       # dogfooding: audit ourselves
       - run: node src/index.js scan . --json > self-audit.json
       - run: node src/index.js scan .
