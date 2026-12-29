@@ -18,34 +18,22 @@ jobs:
           exit "${PIPESTATUS[0]}"
       - if: failure()
         run: |
-          # Job logs need auth; annotations don't. Dump the failing TAP blocks
-          # (or the tail, on a top-level crash) into readable public annotations.
+          # Job logs need auth; annotations don't. Dump the raw TAP output and
+          # environment so the failure is readable on the public run page.
           node <<'EOF'
           const fs = require('fs');
-          const t = fs.readFileSync('test-output.txt', 'utf8');
-          const lines = t.split('\n');
-          const out = [];
-          for (let i = 0; i < lines.length; i++) {
-            const m = lines[i].match(/^(\s*)not ok\b(.*)$/);
-            if (!m) continue;
-            const ind = m[1].length;
-            // only dump failures; keep top-level + indented subtests
-            out.push(m[0]);
-            for (let j = i + 1; j < Math.min(i + 12, lines.length); j++) {
-              // stop when we reach the next test at same/outer indent
-              const jind = lines[j].match(/^(\s*)/)[1].length;
-              if (jind <= ind && /^(\s*)(ok|not ok|# Subtest)/.test(lines[j])) break;
-              if (/(message|stack|code|expected|actual|Error|at |assert|✖|# )/.test(lines[j])) out.push(lines[j]);
-            }
-          }
-          let txt = out.join('\n');
-          if (!txt) txt = '(no not-ok blocks; tail of run:) \n' + t.slice(-1200);
-          for (let p = 0; p < Math.min(txt.length, 2400); p += 380) {
-            console.log('::error file=test/scan.test.js::TAP>> ' + txt.slice(p, p + 380).replace(/\n/g, ' ⏎ '));
+          let t = '';
+          try { t = fs.readFileSync('test-output.txt', 'utf8'); } catch (e) { t = '(no test-output.txt: ' + e.message + ')'; }
+          let env = '';
+          try { env = 'node ' + process.version + ' | ' + (process.platform) + ' | bytes=' + t.length + '\n'; } catch {}
+          let dump = env + t;
+          for (let p = 0; p < dump.length; p += 380) {
+            const c = dump.slice(p, p + 380).replace(/\n/g, ' ⏎ ');
+            console.log('::error file=test/scan.test.js::RAW[' + p + '] ' + c);
           }
           EOF
-          echo "## AgentScope test diagnostics (node $(node -v))" >> "$GITHUB_STEP_SUMMARY"
-          echo '```' >> "$GITHUB_STEP_SUMMARY"; cat test-output.txt >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"
+          echo "## AgentScope test diagnostics" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"; cat test-output.txt >> "$GITHUB_STEP_SUMMARY" 2>/dev/null; echo '```' >> "$GITHUB_STEP_SUMMARY"
       # dogfooding: audit ourselves
       - run: node src/index.js scan . --json > self-audit.json
       - run: node src/index.js scan .
