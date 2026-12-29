@@ -1,26 +1,23 @@
 # AgentScope (Türkçe)
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/AliBasboga/agentscope/main/assets/report-example.png" alt="AgentScope Skor Kartı" width="600"/>
+  <a href="README.md"><b>🇺🇸 English version</b></a>
 </p>
 
 <p align="center">
-  <b>Kodlama ajanlarınızın (coding-agent) "hijyen" skorunu tek komutla denetleyin.</b>
+  <img src="https://github.com/AliBasboga/agentscope/blob/main/assets/report-example.png?raw=true" alt="AgentScope Raporu" width="700"/>
 </p>
 
 <p align="center">
-  <b>English</b> | <a href="README.md">Türkçe</a>
+  <b>Kodlama ajanlarınızın (coding-agent) "güvenlik ve hijyen" skorunu tek komutla denetleyin.</b>
 </p>
 
 ---
 
-## 🚀 Sorun Nedir?
-Her gün Claude Code, Cursor, Windsurf gibi ajanlara tüm repolarınızı açıyorsunuz. Peki, bu ajanlar repoda neleri görüyor ve neler yapabiliyor? AgentScope, ajanlarınız için "güvenlik ve hijyen" denetimi yapar:
+## 🚀 Projenin Amacı
+Günümüzde kodlama ajanlarına (Claude Code, Cursor, Windsurf vb.) repolarımızda derin bir erişim izni veriyoruz. Bu ajanlar; API anahtarlarımızı, CI scriptlerimizi, MCP sunucularımızı ve dokümantasyonumuzu görebiliyor.
 
-*   **Secrets:** API anahtarları, tokenlar ve yanlışlıkla commit edilmiş `.env` dosyaları.
-*   **Prompt-Injection:** Ajanları manipüle etmek için yerleştirilmiş "ignore all instructions" komutları.
-*   **Hook & MCP Riskleri:** Veri sızdıran scriptler veya güvenli olmayan HTTP MCP sunucuları.
-*   **Token İsrafı:** Gereksiz büyük dosyalarla artan LLM maliyetleri.
+**AgentScope**, deponuzun bir "ajan hijyen denetimini" gerçekleştirir. Ajanlar tarafından okunabilen dosyalarınızın güvenli olup olmadığını, potansiyel güvenlik açıklarını ve LLM token bütçenizi gereksiz tüketen konfigürasyonları tespit eder.
 
 ## ⚡ Hızlı Başlangıç
 Kurulum yapmanıza gerek yok, doğrudan çalıştırın:
@@ -29,27 +26,40 @@ Kurulum yapmanıza gerek yok, doğrudan çalıştırın:
 npx agentscope scan .
 ```
 
-## 📊 Nasıl Çalışır?
-AgentScope, deponuzu analiz ederek **0 ile 100** arasında ağırlıklı bir puan üretir.
+## 📊 Neleri Denetliyoruz?
+Deponuzu 5 ana kategoride **0-100 arası** bir skora göre puanlıyoruz:
 
 | Kategori | Ağırlık | Açıklama |
-| :--- | :--- | :--- |
-| **Tamlık** | 30% | `CLAUDE.md`, `.gitignore` vb. kontroller. |
-| **Secrets** | 20% | Kimlik bilgisi ve token taraması. |
-| **Injection** | 20% | Prompt-injection saldırı vektörleri. |
-| **Hooks & MCP** | 15% | Çalıştırma ve iletişim güvenliği. |
-| **Token İsrafı** | 15% | Gereksiz bağlam (context) boyutu. |
+| :--- | :---: | :--- |
+| **Tamlık (Completeness)** | 30% | `CLAUDE.md`, `.gitignore` gibi ajan konfigürasyonları. |
+| **Gizli Bilgiler (Secrets)** | 20% | API anahtarları, tokenlar ve `.env` sızıntıları. |
+| **Prompt-Injection** | 20% | Ajanları manipüle eden zararlı komutlar. |
+| **Hooks & MCP** | 15% | Riskli `curl|bash` scriptleri ve HTTP sunucuları. |
+| **Token İsrafı** | 15% | Gereksiz büyük dosyalar (LLM maliyet artışı). |
 
-> **CI Entegrasyonu:** Eğer skor **50'nin altındaysa** hata kodu (exit code 2) döner, böylece CI süreçlerinizi güvence altına alabilirsiniz.
+> **CI Entegrasyonu:** Skor **50'nin altındaysa** program hata kodu (`exit 2`) döner. Bu sayede, güvenlik standartlarınıza uymayan repoların deployment'ını otomatik engelleyebilirsiniz.
 
-## 🛠 Kullanım
+## 🛠 Kullanım Parametreleri
 ```bash
 agentscope scan [yol] [seçenekler]
 ```
 
-*   `--json`: Makine tarafından okunabilir çıktı.
-*   `--fix`: Önceliklendirilmiş düzeltme raporu ekler.
-*   `--quiet`: Sadece özet satırını basar.
+*   `--json`: CI süreçlerinde takip için makine tarafından okunabilir JSON çıktısı.
+*   `--fix`: Hataları düzeltmek için önceliklendirilmiş aksiyon planı sağlar.
+*   `--quiet`: Sadece skor özetini döndürür (dashboards için uygundur).
+
+## 🧩 Neden AgentScope Kullanmalıyım?
+Kodlama ajanları, deponuzda "root yetkisine" sahip otonom stajyerler gibidir.
+- **Sıfır Bağımlılık (Zero-Dependency):** Güvenlik denetimi yaparken yeni bir tedarik zinciri riski eklemez.
+- **Yerel Çalışır:** Verileriniz asla makinenizden dışarı çıkmaz.
+- **Aksiyon Odaklı:** Sadece sorunları bulmaz, nasıl düzelteceğinizi adım adım gösterir.
+
+---
+
+## 🗺️ Yol Haritası
+- [ ] **Canlı Maliyet Takibi:** Hangi dosyanın ajana ne kadar token maliyeti olduğunu izleme.
+- [ ] **Branch Karşılaştırma:** Farklı branch'lerin hijyen skorlarını takip etme.
+- [ ] **Plugin Registry:** Topluluk destekli özel güvenlik kuralları ekleme.
 
 ## 📄 Lisans
-MIT
+MIT — Ajanınızın yapmasını isteyeceğiniz her şeyi yapmakta özgürsünüz.
