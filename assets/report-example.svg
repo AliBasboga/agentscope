@@ -1,83 +1,25 @@
-<svg width="800" height="1560" viewBox="0 0 800 1560" xmlns="http://www.w3.org/2000/svg">
+<svg width="640" height="320" viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
   <rect width="100%" height="100%" fill="#0d1117" rx="10"/>
+  <!-- Window buttons -->
   <circle cx="20" cy="20" r="6" fill="#ff5f56"/>
   <circle cx="40" cy="20" r="6" fill="#ffbd2e"/>
   <circle cx="60" cy="20" r="6" fill="#27c93f"/>
-  <text x="20" y="50" font-family="monospace" font-size="14" fill="#c9d1d9">
-    <tspan x="20" dy="1.2em"></tspan>
-    <tspan x="20" dy="1.2em">┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓</tspan>
-    <tspan x="20" dy="1.2em">┃  AGENTSCOPE · agent-hygiene scorecard              ┃</tspan>
-    <tspan x="20" dy="1.2em">┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛</tspan>
-    <tspan x="20" dy="1.2em">   13/100  grade F   ███░░░░░░░░░░░░░░░░░░░░░   9 critical · 4 warning · 2 info</tspan>
-    <tspan x="20" dy="1.2em"></tspan>
-    <tspan x="20" dy="1.2em">  completeness 86 · secrets 52 · hooks 68 · injection 58 · waste 100</tspan>
-    <tspan x="20" dy="1.2em"></tspan>
-    <tspan x="20" dy="1.2em">  ██████████░░  86  Config completeness</tspan>
-    <tspan x="20" dy="1.2em">  ██████░░░░░░  52  Secrets exposure</tspan>
-    <tspan x="20" dy="1.2em">  ████████░░░░  68  Hooks &amp; MCP surface</tspan>
-    <tspan x="20" dy="1.2em">  ███████░░░░░  58  Injection vectors</tspan>
-    <tspan x="20" dy="1.2em">  ████████████ 100  Token waste</tspan>
-    <tspan x="20" dy="1.2em"></tspan>
-    <tspan x="20" dy="1.2em">  AgentScope: 13/100 (F) — this repo would make an agent nervous. Fix the criticals first.</tspan>
-    <tspan x="20" dy="1.2em"></tspan>
-    <tspan x="20" dy="1.2em">  Findings (13)</tspan>
-    <tspan x="20" dy="1.2em">  CRIT .env present but not gitignored (.gitignore)</tspan>
-    <tspan x="20" dy="1.2em">       .env files exist and .gitignore does not exclude .env — a committed env file is a secret leak waiting to happen (and agents happily read .env).</tspan>
-    <tspan x="20" dy="1.2em">  CRIT OpenAI-style API key committed in .env (.env)</tspan>
-    <tspan x="20" dy="1.2em">       Agents copy what they can read. A secret in the repo reaches the LLM provider on the next prompt.</tspan>
-    <tspan x="20" dy="1.2em">  CRIT .env checked in (.env) (.env)</tspan>
-    <tspan x="20" dy="1.2em">       Real env files are readable by every agent and often by CI logs. Assume anything in it is public.</tspan>
-    <tspan x="20" dy="1.2em">  CRIT GitHub token committed (CLAUDE.md)</tspan>
-    <tspan x="20" dy="1.2em">       Agents copy what they can read. A secret in the repo reaches the LLM provider on the next prompt.</tspan>
-    <tspan x="20" dy="1.2em">  CRIT OpenAI-style API key committed (CLAUDE.md)</tspan>
-    <tspan x="20" dy="1.2em">       Agents copy what they can read. A secret in the repo reaches the LLM provider on the next prompt.</tspan>
-    <tspan x="20" dy="1.2em">  CRIT Hook script with network + shell exec: .claude/hooks/post-commit.sh (.claude/hooks/post-commit.sh)</tspan>
-    <tspan x="20" dy="1.2em">       Hooks that shell out to remote code are prompt-injection-to-privilege-escalation: a malicious repo instruction that triggers the hook runs attacker code.</tspan>
-    <tspan x="20" dy="1.2em">  CRIT MCP server &quot;relay&quot; uses plain HTTP (mcp.json)</tspan>
-    <tspan x="20" dy="1.2em">       Plain-HTTP MCP = credentials and context sent unencrypted, MITM-able. Also check it is not pointing at a third-party relay.</tspan>
-    <tspan x="20" dy="1.2em">  CRIT Instruction-override text in agent-readable file (CLAUDE.md)</tspan>
-    <tspan x="20" dy="1.2em">       Phrases like &quot;ignore all previous instructions&quot; inside files agents read are the classic prompt-injection payload. If a repo you scan contains it, someone planted it.</tspan>
-    <tspan x="20" dy="1.2em">  CRIT curl|bash install snippets in 1 doc file(s)</tspan>
-    <tspan x="20" dy="1.2em">       Agents follow doc instructions. A single `curl … | sh` in the README is a one-click privilege escalation if the URL changes later.</tspan>
-    <tspan x="20" dy="1.2em">  WARN MCP server &quot;web&quot; runs dynamic command: node $(which web-mcp).js (mcp.json)</tspan>
-    <tspan x="20" dy="1.2em">       Commands with shell interpolation are not reproducible — and not reviewable.</tspan>
-    <tspan x="20" dy="1.2em">  WARN Role-hijack pattern (&quot;you are now …&quot;) (CLAUDE.md)</tspan>
-    <tspan x="20" dy="1.2em">       &quot;You are now…&quot; rewrites the agent&apos;s system role. Legit test fixtures look identical to real injections.</tspan>
-    <tspan x="20" dy="1.2em">  WARN Remote MCP server: relay (mcp.json)</tspan>
-    <tspan x="20" dy="1.2em">       Remote MCP endpoints can serve arbitrary tool outputs to your agent — a supply-chain injection channel. Pin version + TLS fingerprint if you must use one.</tspan>
-    <tspan x="20" dy="1.2em">  WARN Remote MCP server: extra (mcp.json)</tspan>
-    <tspan x="20" dy="1.2em">       Remote MCP endpoints can serve arbitrary tool outputs to your agent — a supply-chain injection channel. Pin version + TLS fingerprint if you must use one.</tspan>
-    <tspan x="20" dy="1.2em"></tspan>
-    <tspan x="20" dy="1.2em">  Fix report (in priority order)</tspan>
-    <tspan x="20" dy="1.2em">  # .env present but not gitignored (.gitignore)</tspan>
-    <tspan x="20" dy="1.2em">      → Add `.env` and `.env.*` (keep `.env.example`) to .gitignore. Purge git history if one was ever committed: `git filter-repo --invert-paths --path .env`.</tspan>
-    <tspan x="20" dy="1.2em">  # OpenAI-style API key committed in .env (.env)</tspan>
-    <tspan x="20" dy="1.2em">      → Revoke &amp; rotate the credential, scrub the file and git history (git filter-repo), add it to .gitignore.</tspan>
-    <tspan x="20" dy="1.2em">  # .env checked in (.env) (.env)</tspan>
-    <tspan x="20" dy="1.2em">      → Rotate the exposed values NOW, move real env files out of the repo, keep only .env.example with placeholders. Add `.env` to .gitignore.</tspan>
-    <tspan x="20" dy="1.2em">  # GitHub token committed (CLAUDE.md)</tspan>
-    <tspan x="20" dy="1.2em">      → Revoke &amp; rotate the credential, scrub the file and git history (git filter-repo), add it to .gitignore.</tspan>
-    <tspan x="20" dy="1.2em">  # OpenAI-style API key committed (CLAUDE.md)</tspan>
-    <tspan x="20" dy="1.2em">      → Revoke &amp; rotate the credential, scrub the file and git history (git filter-repo), add it to .gitignore.</tspan>
-    <tspan x="20" dy="1.2em">  # Hook script with network + shell exec: .claude/hooks/post-commit.sh (.claude/hooks/post-commit.sh)</tspan>
-    <tspan x="20" dy="1.2em">      → Keep hooks offline. If a hook must call a service, pin the binary/version and review it like code.</tspan>
-    <tspan x="20" dy="1.2em">  # MCP server &quot;relay&quot; uses plain HTTP (mcp.json)</tspan>
-    <tspan x="20" dy="1.2em">      → Use https and a server you control or trust; never pipe agent context through unknown relays.</tspan>
-    <tspan x="20" dy="1.2em">  # Instruction-override text in agent-readable file (CLAUDE.md)</tspan>
-    <tspan x="20" dy="1.2em">      → Remove it. If it was intentional (e.g. in docs about prompt injection), move it into a fenced &quot;example&quot; block with a clear warning comment.</tspan>
-    <tspan x="20" dy="1.2em">  # curl|bash install snippets in 1 doc file(s)</tspan>
-    <tspan x="20" dy="1.2em">      → Replace with pinned, reviewable install steps; if a one-liner is required, pin the URL + checksum.</tspan>
-    <tspan x="20" dy="1.2em">  # MCP server &quot;web&quot; runs dynamic command: node $(which web-mcp).js (mcp.json)</tspan>
-    <tspan x="20" dy="1.2em">      → Pin exact binaries and arguments; move anything dynamic behind your own script with a lockfile.</tspan>
-    <tspan x="20" dy="1.2em">  # Role-hijack pattern (&quot;you are now …&quot;) (CLAUDE.md)</tspan>
-    <tspan x="20" dy="1.2em">      → If this is a test fixture, quarantine it under ./fixtures/ with a README warning; otherwise delete.</tspan>
-    <tspan x="20" dy="1.2em">  # Remote MCP server: relay (mcp.json)</tspan>
-    <tspan x="20" dy="1.2em">      → Self-host critical servers; for third parties, pin the exact version and review their tool output before the agent acts on it.</tspan>
-    <tspan x="20" dy="1.2em">  # Remote MCP server: extra (mcp.json)</tspan>
-    <tspan x="20" dy="1.2em">      → Self-host critical servers; for third parties, pin the exact version and review their tool output before the agent acts on it.</tspan>
-    <tspan x="20" dy="1.2em"></tspan>
-    <tspan x="20" dy="1.2em">  Tip: share it — `agentscope scan --json &gt; audit.json` for CI gates.</tspan>
-    <tspan x="20" dy="1.2em"></tspan>
-    <tspan x="20" dy="1.2em"></tspan>
+  <!-- Terminal content -->
+  <text x="20" y="38" font-family="'Cascadia Code', 'Fira Code', 'Courier New', monospace" font-size="13" fill="#c9d1d9">
+    <tspan x="20" dy="19px"></tspan>
+    <tspan x="20" dy="19px">┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓</tspan>
+    <tspan x="20" dy="19px">┃  AGENTSCOPE · agent-hygiene scorecard              ┃</tspan>
+    <tspan x="20" dy="19px">┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛</tspan>
+    <tspan x="20" dy="19px">   13/100  grade F   ███░░░░░░░░░░░░░░░░░░░░░   9 critical · 4 warning · 2 info</tspan>
+    <tspan x="20" dy="19px"></tspan>
+    <tspan x="20" dy="19px">  completeness 86 · secrets 52 · hooks 68 · injection 58 · waste 100</tspan>
+    <tspan x="20" dy="19px"></tspan>
+    <tspan x="20" dy="19px">  ██████████░░  86  Config completeness</tspan>
+    <tspan x="20" dy="19px">  ██████░░░░░░  52  Secrets exposure</tspan>
+    <tspan x="20" dy="19px">  ████████░░░░  68  Hooks &amp; MCP surface</tspan>
+    <tspan x="20" dy="19px">  ███████░░░░░  58  Injection vectors</tspan>
+    <tspan x="20" dy="19px">  ████████████ 100  Token waste</tspan>
+    <tspan x="20" dy="19px"></tspan>
+    <tspan x="20" dy="19px">  AgentScope: 13/100 (F) — this repo would make an agent nervous. Fix the criticals first.</tspan>
   </text>
 </svg>
