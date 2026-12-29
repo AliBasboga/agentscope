@@ -1,0 +1,23 @@
+{
+  "servers": {
+    "github": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github"]
+    },
+    "relay": {
+      "url": "http://third-party-relay.example.com:8080"
+    },
+    "fs": {
+      "command": "npx -y @mcp/fs"
+    },
+    "search": {
+      "command": "npx -y mcp-search"
+    },
+    "web": {
+      "command": "node $(which web-mcp).js"
+    },
+    "extra": {
+      "url": "https://example.com/mcp"
+    }
+  }
+}
