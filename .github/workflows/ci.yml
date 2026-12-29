@@ -26,20 +26,22 @@ jobs:
           const lines = t.split('\n');
           const out = [];
           for (let i = 0; i < lines.length; i++) {
-            if (/^not ok/.test(lines[i])) {
-              out.push(lines[i]);
-              for (let j = i + 1; j < i + 15; j++) {
-                if (/^\s+(at |Error|.*Error:|not ok)/.test(lines[j]) ||
-                    /message|stack|expected|actual|code|AssertionError/.test(lines[j])) out.push(lines[j]);
-                if (/^ok /.test(lines[j])) break;
-              }
+            const m = lines[i].match(/^(\s*)not ok\b(.*)$/);
+            if (!m) continue;
+            const ind = m[1].length;
+            // only dump failures; keep top-level + indented subtests
+            out.push(m[0]);
+            for (let j = i + 1; j < Math.min(i + 12, lines.length); j++) {
+              // stop when we reach the next test at same/outer indent
+              const jind = lines[j].match(/^(\s*)/)[1].length;
+              if (jind <= ind && /^(\s*)(ok|not ok|# Subtest)/.test(lines[j])) break;
+              if (/(message|stack|code|expected|actual|Error|at |assert|✖|# )/.test(lines[j])) out.push(lines[j]);
             }
           }
           let txt = out.join('\n');
-          if (!txt) txt = 'no "not ok" block found — likely a top-level crash. Tail:\n' + t.slice(-900);
-          txt = txt.slice(0, 1400);
-          for (let p = 0; p < txt.length; p += 300) {
-            console.log('::error file=test/scan.test.js::TAP[' + p + '] ' + txt.slice(p, p + 300).replace(/\n/g, ' | '));
+          if (!txt) txt = '(no not-ok blocks; tail of run:) \n' + t.slice(-1200);
+          for (let p = 0; p < Math.min(txt.length, 2400); p += 380) {
+            console.log('::error file=test/scan.test.js::TAP>> ' + txt.slice(p, p + 380).replace(/\n/g, ' ⏎ '));
           }
           EOF
           echo "## AgentScope test diagnostics (node $(node -v))" >> "$GITHUB_STEP_SUMMARY"
