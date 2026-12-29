@@ -14,14 +14,36 @@ jobs:
         with:
           node-version: 24
       - run: |
-          node --test test/ 2>&1 | tee test-output.txt
+          node --test --test-reporter=tap test/ 2>&1 | tee test-output.txt
           exit "${PIPESTATUS[0]}"
       - if: failure()
         run: |
-          # surface which test failed as a public annotation (logs need auth)
-          fails=$(grep -E 'not ok|✖' test-output.txt | head -10 | tr '\n' ';' )
-          echo "::error file=test/scan.test.js::Failing tests: ${fails:-none captured — see log}"
-          tail -60 test-output.txt >> "$GITHUB_STEP_SUMMARY"
+          # Job logs need auth; annotations don't. Dump the failing TAP blocks
+          # (or the tail, on a top-level crash) into readable public annotations.
+          node <<'EOF'
+          const fs = require('fs');
+          const t = fs.readFileSync('test-output.txt', 'utf8');
+          const lines = t.split('\n');
+          const out = [];
+          for (let i = 0; i < lines.length; i++) {
+            if (/^not ok/.test(lines[i])) {
+              out.push(lines[i]);
+              for (let j = i + 1; j < i + 15; j++) {
+                if (/^\s+(at |Error|.*Error:|not ok)/.test(lines[j]) ||
+                    /message|stack|expected|actual|code|AssertionError/.test(lines[j])) out.push(lines[j]);
+                if (/^ok /.test(lines[j])) break;
+              }
+            }
+          }
+          let txt = out.join('\n');
+          if (!txt) txt = 'no "not ok" block found — likely a top-level crash. Tail:\n' + t.slice(-900);
+          txt = txt.slice(0, 1400);
+          for (let p = 0; p < txt.length; p += 300) {
+            console.log('::error file=test/scan.test.js::TAP[' + p + '] ' + txt.slice(p, p + 300).replace(/\n/g, ' | '));
+          }
+          EOF
+          echo "## AgentScope test diagnostics (node $(node -v))" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"; cat test-output.txt >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"
       # dogfooding: audit ourselves
       - run: node src/index.js scan . --json > self-audit.json
       - run: node src/index.js scan .
