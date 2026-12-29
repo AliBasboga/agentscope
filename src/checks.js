@@ -7,7 +7,7 @@ const GITHUB_TOKEN = /\bgh[pousr]_[A-Za-z0-9]{20,}\b/;
 const AWS_KEY = /\bAKIA[0-9A-Z]{16}\b/;
 const OPENAI_KEY = /\bsk-[A-Za-z0-9_-]{20,}\b/;
 const SLACK_WEBHOOK = /\bhttps:\/\/hooks\.slack\.com\/services\/[A-Za-z0-9/]{10,}/;
-const GENERIC_SECRET = /\b(api[_-]?key|secret|password|passwd|token)\s*[:=]\s*['"]?[A-Za-z0-9_\-]{16,}['"]?/i;
+const GENERIC_SECRET = /\b(api[_-]?key|secret|password|passwd|token)\s*[:=]\s*['"]?[A-Za-z0-9_\-]{16,}['"]?/gi;
 // Piping a downloaded URL into a shell. Requires a real URL so that prose
 // mentioning the pattern ("curl | bash snippets") does not self-trigger.
 const CURL_PIPE_BASH = /(?:curl|wget)\s+[^\n]*https?:\/\/[^\n|]*\|\s*(?:ba|z)?sh/;
@@ -108,8 +108,16 @@ function secrets(scan, rels, out) {
       if (re.test(text)) out.push({ ...secret(rel, `${label} committed`), title: `${label} committed${isEnv ? ' in .env' : ''}` });
     }
     if ((isEnv || AGENT_READABLE(rel)) && !/\.example$/i.test(rel)) {
-      const gm = text.match(GENERIC_SECRET);
-      if (gm) out.push(secret(rel, `Hardcoded credential-looking value (${gm[0].slice(0, 24)}…)`));
+      GENERIC_SECRET.lastIndex = 0;
+      let gm;
+      while ((gm = GENERIC_SECRET.exec(text)) !== null) {
+        // Extract the value after `:` or `=` (strip any quotes).
+        const after = gm[0].replace(/^(api[_-]?key|secret|password|passwd|token)\s*[:=]\s*/i, '').replace(/^['"]|['"]$/g, '');
+        // Placeholder values — all-caps env-var style (e.g. `api_key=PRISMA_POSTGRES_API_KEY`)
+        // or pure digits — are docs/templates, not secrets. Skip them.
+        if (/^[A-Z0-9_]+$/.test(after)) continue;
+        out.push(secret(rel, `Hardcoded credential-looking value (${after.slice(0, 24)}…)`));
+      }
     }
     if (isEnv && !/\.example$/i.test(rel)) {
       out.push({
