@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <img src="https://github.com/AliBasboga/agentscope/blob/main/assets/report-example.png?raw=true" alt="AgentScope Output" width="700"/>
+  <img src="./assets/report-example.svg" alt="AgentScope Output" width="700"/>
 </p>
 
 <p align="center">

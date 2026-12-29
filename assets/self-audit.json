@@ -1,0 +1,26 @@
+{
+  "tool": "agentscope",
+  "version": "0.1.0",
+  "path": "C:\\Users\\Ali\\Desktop\\agentscope",
+  "score": 100,
+  "grade": "A",
+  "categories": {
+    "completeness": 100,
+    "secrets": 100,
+    "hooks": 98,
+    "injection": 100,
+    "waste": 100
+  },
+  "findings": [
+    {
+      "category": "hooks",
+      "severity": "info",
+      "title": "No MCP servers, no hooks",
+      "detail": "Zero external surface. Good for hygiene — but double-check you are not accidentally shipping one in a branch.",
+      "fix": null
+    }
+  ],
+  "summaryLine": "AgentScope: 100/100 (A) — clean enough to hand to an agent.",
+  "criticals": [],
+  "warnings": []
+}

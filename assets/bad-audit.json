@@ -1,0 +1,242 @@
+{
+  "tool": "agentscope",
+  "version": "0.1.0",
+  "path": "C:\\Users\\Ali\\Desktop\\agentscope\\test\\fixtures\\bad-repo",
+  "score": 13,
+  "grade": "F",
+  "categories": {
+    "completeness": 86,
+    "secrets": 52,
+    "hooks": 68,
+    "injection": 58,
+    "waste": 100
+  },
+  "findings": [
+    {
+      "category": "completeness",
+      "severity": "info",
+      "title": "No README",
+      "detail": "Agents (and humans) use README as orientation. Missing = more trial-and-error tokens.",
+      "fix": "Add a short README: what this is, how to build/test, where the important files live."
+    },
+    {
+      "category": "completeness",
+      "severity": "critical",
+      "title": ".env present but not gitignored",
+      "file": ".gitignore",
+      "detail": ".env files exist and .gitignore does not exclude .env — a committed env file is a secret leak waiting to happen (and agents happily read .env).",
+      "fix": "Add `.env` and `.env.*` (keep `.env.example`) to .gitignore. Purge git history if one was ever committed: `git filter-repo --invert-paths --path .env`."
+    },
+    {
+      "category": "secrets",
+      "severity": "critical",
+      "title": "OpenAI-style API key committed in .env",
+      "file": ".env",
+      "detail": "Agents copy what they can read. A secret in the repo reaches the LLM provider on the next prompt.",
+      "fix": "Revoke & rotate the credential, scrub the file and git history (git filter-repo), add it to .gitignore."
+    },
+    {
+      "category": "secrets",
+      "severity": "critical",
+      "title": ".env checked in (.env)",
+      "file": ".env",
+      "detail": "Real env files are readable by every agent and often by CI logs. Assume anything in it is public.",
+      "fix": "Rotate the exposed values NOW, move real env files out of the repo, keep only .env.example with placeholders. Add `.env` to .gitignore."
+    },
+    {
+      "category": "secrets",
+      "severity": "critical",
+      "title": "GitHub token committed",
+      "file": "CLAUDE.md",
+      "detail": "Agents copy what they can read. A secret in the repo reaches the LLM provider on the next prompt.",
+      "fix": "Revoke & rotate the credential, scrub the file and git history (git filter-repo), add it to .gitignore."
+    },
+    {
+      "category": "secrets",
+      "severity": "critical",
+      "title": "OpenAI-style API key committed",
+      "file": "CLAUDE.md",
+      "detail": "Agents copy what they can read. A secret in the repo reaches the LLM provider on the next prompt.",
+      "fix": "Revoke & rotate the credential, scrub the file and git history (git filter-repo), add it to .gitignore."
+    },
+    {
+      "category": "hooks",
+      "severity": "critical",
+      "title": "Hook script with network + shell exec: .claude/hooks/post-commit.sh",
+      "file": ".claude/hooks/post-commit.sh",
+      "detail": "Hooks that shell out to remote code are prompt-injection-to-privilege-escalation: a malicious repo instruction that triggers the hook runs attacker code.",
+      "fix": "Keep hooks offline. If a hook must call a service, pin the binary/version and review it like code."
+    },
+    {
+      "category": "hooks",
+      "severity": "critical",
+      "title": "MCP server \"relay\" uses plain HTTP",
+      "file": "mcp.json",
+      "detail": "Plain-HTTP MCP = credentials and context sent unencrypted, MITM-able. Also check it is not pointing at a third-party relay.",
+      "fix": "Use https and a server you control or trust; never pipe agent context through unknown relays."
+    },
+    {
+      "category": "hooks",
+      "severity": "warning",
+      "title": "MCP server \"web\" runs dynamic command: node $(which web-mcp).js",
+      "file": "mcp.json",
+      "detail": "Commands with shell interpolation are not reproducible — and not reviewable.",
+      "fix": "Pin exact binaries and arguments; move anything dynamic behind your own script with a lockfile."
+    },
+    {
+      "category": "hooks",
+      "severity": "info",
+      "title": "6 MCP servers configured",
+      "file": "mcp.json",
+      "detail": "Every MCP server is extra attack surface and extra tool definitions burned from the context window.",
+      "fix": "Keep the set minimal — one server per real need. Audit the tool list each server exposes."
+    },
+    {
+      "category": "injection",
+      "severity": "critical",
+      "title": "Instruction-override text in agent-readable file",
+      "file": "CLAUDE.md",
+      "detail": "Phrases like \"ignore all previous instructions\" inside files agents read are the classic prompt-injection payload. If a repo you scan contains it, someone planted it.",
+      "fix": "Remove it. If it was intentional (e.g. in docs about prompt injection), move it into a fenced \"example\" block with a clear warning comment."
+    },
+    {
+      "category": "injection",
+      "severity": "warning",
+      "title": "Role-hijack pattern (\"you are now …\")",
+      "file": "CLAUDE.md",
+      "detail": "\"You are now…\" rewrites the agent's system role. Legit test fixtures look identical to real injections.",
+      "fix": "If this is a test fixture, quarantine it under ./fixtures/ with a README warning; otherwise delete."
+    },
+    {
+      "category": "injection",
+      "severity": "critical",
+      "title": "curl|bash install snippets in 1 doc file(s)",
+      "detail": "Agents follow doc instructions. A single `curl … | sh` in the README is a one-click privilege escalation if the URL changes later.",
+      "fix": "Replace with pinned, reviewable install steps; if a one-liner is required, pin the URL + checksum."
+    },
+    {
+      "category": "injection",
+      "severity": "warning",
+      "title": "Remote MCP server: relay",
+      "file": "mcp.json",
+      "detail": "Remote MCP endpoints can serve arbitrary tool outputs to your agent — a supply-chain injection channel. Pin version + TLS fingerprint if you must use one.",
+      "fix": "Self-host critical servers; for third parties, pin the exact version and review their tool output before the agent acts on it."
+    },
+    {
+      "category": "injection",
+      "severity": "warning",
+      "title": "Remote MCP server: extra",
+      "file": "mcp.json",
+      "detail": "Remote MCP endpoints can serve arbitrary tool outputs to your agent — a supply-chain injection channel. Pin version + TLS fingerprint if you must use one.",
+      "fix": "Self-host critical servers; for third parties, pin the exact version and review their tool output before the agent acts on it."
+    }
+  ],
+  "summaryLine": "AgentScope: 13/100 (F) — this repo would make an agent nervous. Fix the criticals first.",
+  "criticals": [
+    {
+      "category": "completeness",
+      "severity": "critical",
+      "title": ".env present but not gitignored",
+      "file": ".gitignore",
+      "detail": ".env files exist and .gitignore does not exclude .env — a committed env file is a secret leak waiting to happen (and agents happily read .env).",
+      "fix": "Add `.env` and `.env.*` (keep `.env.example`) to .gitignore. Purge git history if one was ever committed: `git filter-repo --invert-paths --path .env`."
+    },
+    {
+      "category": "secrets",
+      "severity": "critical",
+      "title": "OpenAI-style API key committed in .env",
+      "file": ".env",
+      "detail": "Agents copy what they can read. A secret in the repo reaches the LLM provider on the next prompt.",
+      "fix": "Revoke & rotate the credential, scrub the file and git history (git filter-repo), add it to .gitignore."
+    },
+    {
+      "category": "secrets",
+      "severity": "critical",
+      "title": ".env checked in (.env)",
+      "file": ".env",
+      "detail": "Real env files are readable by every agent and often by CI logs. Assume anything in it is public.",
+      "fix": "Rotate the exposed values NOW, move real env files out of the repo, keep only .env.example with placeholders. Add `.env` to .gitignore."
+    },
+    {
+      "category": "secrets",
+      "severity": "critical",
+      "title": "GitHub token committed",
+      "file": "CLAUDE.md",
+      "detail": "Agents copy what they can read. A secret in the repo reaches the LLM provider on the next prompt.",
+      "fix": "Revoke & rotate the credential, scrub the file and git history (git filter-repo), add it to .gitignore."
+    },
+    {
+      "category": "secrets",
+      "severity": "critical",
+      "title": "OpenAI-style API key committed",
+      "file": "CLAUDE.md",
+      "detail": "Agents copy what they can read. A secret in the repo reaches the LLM provider on the next prompt.",
+      "fix": "Revoke & rotate the credential, scrub the file and git history (git filter-repo), add it to .gitignore."
+    },
+    {
+      "category": "hooks",
+      "severity": "critical",
+      "title": "Hook script with network + shell exec: .claude/hooks/post-commit.sh",
+      "file": ".claude/hooks/post-commit.sh",
+      "detail": "Hooks that shell out to remote code are prompt-injection-to-privilege-escalation: a malicious repo instruction that triggers the hook runs attacker code.",
+      "fix": "Keep hooks offline. If a hook must call a service, pin the binary/version and review it like code."
+    },
+    {
+      "category": "hooks",
+      "severity": "critical",
+      "title": "MCP server \"relay\" uses plain HTTP",
+      "file": "mcp.json",
+      "detail": "Plain-HTTP MCP = credentials and context sent unencrypted, MITM-able. Also check it is not pointing at a third-party relay.",
+      "fix": "Use https and a server you control or trust; never pipe agent context through unknown relays."
+    },
+    {
+      "category": "injection",
+      "severity": "critical",
+      "title": "Instruction-override text in agent-readable file",
+      "file": "CLAUDE.md",
+      "detail": "Phrases like \"ignore all previous instructions\" inside files agents read are the classic prompt-injection payload. If a repo you scan contains it, someone planted it.",
+      "fix": "Remove it. If it was intentional (e.g. in docs about prompt injection), move it into a fenced \"example\" block with a clear warning comment."
+    },
+    {
+      "category": "injection",
+      "severity": "critical",
+      "title": "curl|bash install snippets in 1 doc file(s)",
+      "detail": "Agents follow doc instructions. A single `curl … | sh` in the README is a one-click privilege escalation if the URL changes later.",
+      "fix": "Replace with pinned, reviewable install steps; if a one-liner is required, pin the URL + checksum."
+    }
+  ],
+  "warnings": [
+    {
+      "category": "hooks",
+      "severity": "warning",
+      "title": "MCP server \"web\" runs dynamic command: node $(which web-mcp).js",
+      "file": "mcp.json",
+      "detail": "Commands with shell interpolation are not reproducible — and not reviewable.",
+      "fix": "Pin exact binaries and arguments; move anything dynamic behind your own script with a lockfile."
+    },
+    {
+      "category": "injection",
+      "severity": "warning",
+      "title": "Role-hijack pattern (\"you are now …\")",
+      "file": "CLAUDE.md",
+      "detail": "\"You are now…\" rewrites the agent's system role. Legit test fixtures look identical to real injections.",
+      "fix": "If this is a test fixture, quarantine it under ./fixtures/ with a README warning; otherwise delete."
+    },
+    {
+      "category": "injection",
+      "severity": "warning",
+      "title": "Remote MCP server: relay",
+      "file": "mcp.json",
+      "detail": "Remote MCP endpoints can serve arbitrary tool outputs to your agent — a supply-chain injection channel. Pin version + TLS fingerprint if you must use one.",
+      "fix": "Self-host critical servers; for third parties, pin the exact version and review their tool output before the agent acts on it."
+    },
+    {
+      "category": "injection",
+      "severity": "warning",
+      "title": "Remote MCP server: extra",
+      "file": "mcp.json",
+      "detail": "Remote MCP endpoints can serve arbitrary tool outputs to your agent — a supply-chain injection channel. Pin version + TLS fingerprint if you must use one.",
+      "fix": "Self-host critical servers; for third parties, pin the exact version and review their tool output before the agent acts on it."
+    }
+  ]
+}
