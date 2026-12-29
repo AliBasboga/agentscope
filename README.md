@@ -2,6 +2,34 @@
 
 **Audit your coding-agent setup in one command. Get a hygiene score, a security report, and a shareable scorecard.**
 
+[English](#english) | [Türkçe](#türkçe)
+
+---
+
+# <a id="türkçe"></a> Türkçe
+
+Ajanlara tüm repoyu verdiğinizde, farkında olmadan birçok şeyi de onlarla paylaşıyorsunuz. AgentScope, bu paylaşımın ne kadar "hijyenik" olduğunu puanlar.
+
+### Ne Kontrol Eder?
+*   **Secrets:** `.env` dosyaları, API anahtarları, tokenlar.
+*   **Prompt-Injection:** Dosyalar içindeki ajanları yanıltabilecek "ignore all instructions" gibi komutlar.
+*   **Hooks & MCP:** Dışarıya veri gönderen (phone-home) `post-commit` scriptleri veya güvensiz HTTP MCP sunucuları.
+*   **Token İsrafı:** Her sorguda maliyeti artıran gereksiz büyük konfigürasyon dosyaları.
+
+### Nasıl Kullanılır?
+Kurulum gerektirmez, doğrudan çalıştırın:
+
+```bash
+npx agentscope scan .
+```
+
+### Örnek Rapor
+![AgentScope Rapor Örneği](https://raw.githubusercontent.com/AliBasboga/agentscope/main/assets/report-example.png)
+
+---
+
+# <a id="english"></a> English
+
 You hand your repo to Claude Code, Codex, Cursor, or any CLI agent every day. AgentScope checks what that agent can see — and what it might do:
 
 - **Secrets in agent-readable files** — tokens, keys, webhooks, checked-in `.env`
@@ -19,22 +47,6 @@ $ npx agentscope scan .
 ┃  AGENTSCOPE · agent-hygiene scorecard              ┃
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
    34/100  grade D  ██████░░░░░░░░░░░░░░░░░░░░   4 critical · 3 warning · 1 info
-
-  completeness 70 · secrets 52 · hooks 68 · injection 58 · waste 100
-
-  AgentScope: 34/100 (D) — this repo would make an agent nervous. Fix the criticals first.
-
-  CRIT .env checked in (.env)
-       Real env files are readable by every agent and often by CI logs. Assume anything in it is public.
-  CRIT GitHub token committed in CLAUDE.md
-       Agents copy what they can read. A secret in the repo reaches the LLM provider on the next prompt.
-  CRIT Hook script with network + shell exec: .claude/hooks/post-commit.sh
-       Hooks that shell out to remote code are prompt-injection-to-privilege-escalation.
-
-  Fix report (in priority order)
-  # .env checked in (.env)
-      → Rotate the exposed values NOW, move real env files out of the repo, keep only .env.example.
-  ...
 ```
 
 ## Install
@@ -46,10 +58,6 @@ npm i -g agentscope && agentscope scan .
 ```
 
 Requires Node 20+. No dependencies. Works on any language stack — it audits agent configs, not your code.
-
-## Why this matters
-
-Coding agents get every file in your repo, run your hooks, and talk to your MCP servers. A malicious or sloppy dependency, a teammate's careless commit, or a `README.md` with `curl | bash` is now a **security boundary**, not a style issue. AgentScope turns that boundary into a number you can track in CI and share with your team.
 
 ## Scoring
 
