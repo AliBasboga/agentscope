@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <img src="./assets/report-example.svg" alt="AgentScope Raporu" width="700"/>
+  <img src="./assets/report-example.svg" alt="AgentScope Raporu" width="640"/>
 </p>
 
 <p align="center">
